@@ -1,0 +1,41 @@
+{
+  "language": "c",
+  "name": "sample1_buffer_overflow",
+  "description": "C code with buffer overflow, memory leaks, and security issues",
+  "expected_issues": [
+    {
+      "type": "security",
+      "severity": "critical",
+      "line": 6,
+      "message_keywords": ["buffer", "overflow", "strcpy", "bounds"],
+      "cwe": "CWE-120"
+    },
+    {
+      "type": "bug",
+      "severity": "critical",
+      "line": 11,
+      "message_keywords": ["null", "pointer", "dereference", "NULL"]
+    },
+    {
+      "type": "bug",
+      "severity": "high",
+      "line": 16,
+      "message_keywords": ["memory", "leak", "malloc", "free"]
+    },
+    {
+      "type": "security",
+      "severity": "high",
+      "line": 21,
+      "message_keywords": ["format", "string", "printf"],
+      "cwe": "CWE-134"
+    },
+    {
+      "type": "quality",
+      "severity": "low",
+      "line": 26,
+      "message_keywords": ["unused", "variable"]
+    }
+  ],
+  "total_expected_issues": 5
+}
+

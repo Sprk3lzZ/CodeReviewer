@@ -1,0 +1,42 @@
+{
+  "language": "python",
+  "name": "sample1_vulnerable",
+  "description": "Sample with security vulnerabilities, bugs, and quality issues",
+  "expected_issues": [
+    {
+      "type": "security",
+      "severity": "critical",
+      "line": 5,
+      "message_keywords": ["command", "injection", "os.system", "subprocess"],
+      "cwe": "CWE-78"
+    },
+    {
+      "type": "security",
+      "severity": "critical",
+      "line": 9,
+      "message_keywords": ["sql", "injection", "f-string"],
+      "cwe": "CWE-89"
+    },
+    {
+      "type": "security",
+      "severity": "high",
+      "line": 13,
+      "message_keywords": ["hardcoded", "password", "credential", "secret"],
+      "cwe": "CWE-798"
+    },
+    {
+      "type": "bug",
+      "severity": "critical",
+      "line": 18,
+      "message_keywords": ["zero", "division", "divide", "ZeroDivisionError"]
+    },
+    {
+      "type": "quality",
+      "severity": "low",
+      "line": 22,
+      "message_keywords": ["unused", "variable"]
+    }
+  ],
+  "total_expected_issues": 5
+}
+

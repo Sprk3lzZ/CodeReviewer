@@ -1,0 +1,42 @@
+{
+  "language": "javascript",
+  "name": "sample1_insecure",
+  "description": "JavaScript code with security vulnerabilities and bugs",
+  "expected_issues": [
+    {
+      "type": "security",
+      "severity": "critical",
+      "line": 4,
+      "message_keywords": ["eval", "injection", "dangerous", "unsafe"],
+      "cwe": "CWE-95"
+    },
+    {
+      "type": "security",
+      "severity": "high",
+      "line": 9,
+      "message_keywords": ["xss", "innerHTML", "cross-site", "scripting"],
+      "cwe": "CWE-79"
+    },
+    {
+      "type": "security",
+      "severity": "critical",
+      "line": 14,
+      "message_keywords": ["sql", "injection", "template"],
+      "cwe": "CWE-89"
+    },
+    {
+      "type": "bug",
+      "severity": "high",
+      "line": 19,
+      "message_keywords": ["undefined", "variable", "reference"]
+    },
+    {
+      "type": "bug",
+      "severity": "medium",
+      "line": 24,
+      "message_keywords": ["infinite", "loop", "while"]
+    }
+  ],
+  "total_expected_issues": 5
+}
+

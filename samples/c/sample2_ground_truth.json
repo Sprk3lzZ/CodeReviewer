@@ -1,0 +1,8 @@
+{
+  "language": "c",
+  "name": "sample2_clean",
+  "description": "Clean C code with proper memory management",
+  "expected_issues": [],
+  "total_expected_issues": 0
+}
+

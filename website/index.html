@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoError Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            background-attachment: fixed;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            background-attachment: fixed;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 2rem 0;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+            animation: gradient-shift 3s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            border-radius: 2px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin-top: 1.5rem;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .input-section:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(102, 126, 234, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            color: #aaa;
+            font-weight: 500;
+        }
+
+        select {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: #e0e0e0;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        select:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 
+                0 0 0 4px rgba(102, 126, 234, 0.2),
+                0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        option {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 320px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 1.5rem;
+            color: #e0e0e0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            resize: vertical;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 
+                0 0 0 4px rgba(102, 126, 234, 0.15),
+                inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-test {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 600;
+            padding: 1.2rem 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 8px 24px rgba(102, 126, 234, 0.4),
+                0 0 0 0 rgba(102, 126, 234, 0.5);
+            width: 100%;
+            margin-top: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-test::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-test:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 12px 32px rgba(102, 126, 234, 0.5),
+                0 0 0 4px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-test:hover:not(:disabled)::before {
+            left: 100%;
+        }
+
+        .btn-test:active:not(:disabled) {
+            transform: translateY(-1px) scale(1);
+        }
+
+        .btn-test:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .provider-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .provider-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .provider-card:hover {
+            border-color: rgba(102, 126, 234, 0.4);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 
+                0 16px 48px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(102, 126, 234, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .provider-card:hover::before {
+            opacity: 1;
+        }
+
+        .provider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .provider-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-transform: capitalize;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.01em;
+        }
+
+        .provider-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-ok {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .severity-counts {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .severity-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .severity-critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .severity-high {
+            background: rgba(249, 115, 22, 0.2);
+            color: #f97316;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .severity-medium {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .severity-low {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .duration {
+            color: #888;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .issues-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .issue-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .issue-item:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: translateX(4px);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .issue-type {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+        }
+
+        .issue-message {
+            color: #e0e0e0;
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .issue-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #888;
+            flex-wrap: wrap;
+        }
+
+        .issue-line {
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            color: #ef4444;
+            margin-top: 1rem;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 
+                0 12px 40px rgba(102, 126, 234, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .summary-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .summary-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .summary-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: #888;
+            margin-top: 0.5rem;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .ranking-section {
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ranking-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ranking-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: flex-end;
+        }
+
+        .ranking-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .ranking-table th,
+        .ranking-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ranking-table th {
+            font-weight: 600;
+            color: #aaa;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.5px;
+        }
+
+        .ranking-table td {
+            color: #e0e0e0;
+        }
+
+        .ranking-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #000;
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            color: #fff;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32 0%, #a0522d 100%);
+            color: #fff;
+        }
+
+        .rank-other {
+            background: rgba(255, 255, 255, 0.1);
+            color: #aaa;
+        }
+
+        .score-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .score-good {
+            color: #22c55e;
+        }
+
+        .score-medium {
+            color: #eab308;
+        }
+
+        .score-poor {
+            color: #ef4444;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .ranking-table {
+                font-size: 0.875rem;
+            }
+
+            .ranking-table th,
+            .ranking-table td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>NoError Checker</h1>
+            <p class="subtitle">AI-powered code analysis with multiple models</p>
+        </header>
+
+        <div class="input-section">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="language">Language</label>
+                    <select id="language">
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="c">C</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="focus">Focus</label>
+                    <select id="focus">
+                        <option value="both">Both (security + quality)</option>
+                        <option value="security">Security only</option>
+                        <option value="quality">Quality only</option>
+                    </select>
+                </div>
+            </div>
+
+            <textarea id="code" placeholder=""></textarea>
+
+            <button class="btn-test" id="btnTest" onclick="runReview()">Analyze Code</button>
+
+            <div class="loading" id="loading">
+                <span class="spinner"></span>
+                Analyzing...
+            </div>
+        </div>
+
+        <div id="results"></div>
+
+        <div class="ranking-section">
+            <h2 class="ranking-title">Model Ranking</h2>
+            <p class="subtitle">Test all models on benchmark samples and compare their accuracy</p>
+
+            <div class="input-section">
+                <div class="ranking-controls">
+                    <div class="control-group">
+                        <label for="ranking-language">Language Filter (optional)</label>
+                        <select id="ranking-language">
+                            <option value="">All Languages</option>
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="c">C</option>
+                            <option value="cpp">C++</option>
+                        </select>
+                    </div>
+                    <button class="btn-test" id="btnRanking" onclick="runRanking()">Run Model Ranking</button>
+                </div>
+
+                <div class="loading" id="ranking-loading">
+                    <span class="spinner"></span>
+                    Running benchmarks...
+                </div>
+
+                <div id="ranking-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/review';
+
+        // Dynamic placeholder per language
+        function getPlaceholderForLanguage(lang) {
+            switch (lang) {
+                case 'javascript':
+                    return "Paste your code here...\n\nExample:\nfunction hello() {\n  console.log('Hello, World!');\n}";
+                case 'typescript':
+                    return "Paste your code here...\n\nExample:\nfunction hello(name: string): void {\n  console.log(`Hello, ${name}!`);\n}";
+                case 'c':
+                    return "Paste your code here...\n\nExample:\n#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, World!\\n\");\n    return 0;\n}";
+                case 'cpp':
+                    return "Paste your code here...\n\nExample:\n#include <iostream>\n\nint main() {\n    std::cout << \"Hello, World!\" << std::endl;\n    return 0;\n}";
+                case 'python':
+                default:
+                    return "Paste your code here...\n\nExample:\ndef hello():\n    print('Hello, World!')";
+            }
+        }
+
+        function refreshPlaceholder() {
+            const lang = document.getElementById('language').value;
+            const textarea = document.getElementById('code');
+            if (!textarea.value.trim()) {
+                textarea.placeholder = getPlaceholderForLanguage(lang);
+            }
+        }
+
+        async function runReview() {
+            const code = document.getElementById('code').value.trim();
+            const language = document.getElementById('language').value;
+            const focus = document.getElementById('focus').value;
+
+            if (!code) {
+                alert('Please enter code to analyze');
+                return;
+            }
+
+            const btnTest = document.getElementById('btnTest');
+            const loading = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+
+            // Reset UI
+            btnTest.disabled = true;
+            loading.classList.add('active');
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        language: language,
+                        code: code,
+                        focus: focus,
+                        consensus: true,
+                        consensus_min_providers: 2,
+                        max_issues_per_model: 25
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error during analysis');
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error-message">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            } finally {
+                btnTest.disabled = false;
+                loading.classList.remove('active');
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+
+            // Summary card
+            let summaryHTML = `
+                <div class="summary-card">
+                    <div class="summary-title">Summary</div>
+                    <div class="summary-stats">
+                        <div class="summary-stat">
+                            <div class="summary-value">${data.total_issues}</div>
+                            <div class="summary-label">Issues Detected</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-value">${data.providers_used.length}</div>
+                            <div class="summary-label">AIs Used</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-value">${data.duration_ms_total}ms</div>
+                            <div class="summary-label">Total Time</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Provider cards
+            let providersHTML = '<div class="results">';
+
+            for (const provider of data.provider_results) {
+                const severityHTML = getSeverityBadges(provider.by_severity);
+                const issuesHTML = provider.issues.slice(0, 10).map(issue => createIssueHTML(issue)).join('');
+
+                providersHTML += `
+                    <div class="provider-card">
+                        <div class="provider-header">
+                            <div class="provider-name">${provider.provider}</div>
+                            <div class="provider-status ${provider.ok ? 'status-ok' : 'status-error'}">
+                                <span class="status-dot"></span>
+                                ${provider.ok ? 'OK' : 'Error'}
+                            </div>
+                        </div>
+
+                        ${provider.error ? `
+                            <div class="error-message">
+                                <strong>Error:</strong> ${provider.error}
+                            </div>
+                        ` : ''}
+
+                        ${provider.ok ? `
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value">${provider.total_issues}</div>
+                                    <div class="stat-label">Total</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${provider.duration_ms}ms</div>
+                                    <div class="stat-label">Duration</div>
+                                </div>
+                            </div>
+
+                            <div class="severity-counts">
+                                ${severityHTML}
+                            </div>
+
+                            ${provider.issues.length > 0 ? `
+                                <div class="issues-list">
+                                    ${issuesHTML}
+                                    ${provider.issues.length > 10 ? `<div style="text-align: center; color: #888; margin-top: 1rem;">
+                                        + ${provider.issues.length - 10} more issues...
+                                    </div>` : ''}
+                                </div>
+                            ` : '<div style="text-align: center; color: #888; padding: 2rem;">No issues detected ✓</div>'}
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            providersHTML += '</div>';
+
+            resultsDiv.innerHTML = summaryHTML + providersHTML;
+        }
+
+        function getSeverityBadges(bySeverity) {
+            const badges = [];
+            const colors = {
+                critical: 'severity-critical',
+                high: 'severity-high',
+                medium: 'severity-medium',
+                low: 'severity-low'
+            };
+
+            for (const [severity, count] of Object.entries(bySeverity)) {
+                if (count > 0) {
+                    badges.push(`
+                        <div class="severity-badge ${colors[severity] || 'severity-low'}">
+                            <span>${severity.toUpperCase()}</span>
+                            <span>${count}</span>
+                        </div>
+                    `);
+                }
+            }
+
+            return badges.join('');
+        }
+
+        function createIssueHTML(issue) {
+            const severityClass = `severity-${issue.severity}`;
+            const meta = [];
+
+            if (issue.line) {
+                meta.push(`<span class="issue-line">Line ${issue.line}${issue.column ? `:${issue.column}` : ''}</span>`);
+            }
+            if (issue.cwe) {
+                meta.push(`<span>CWE: ${issue.cwe}</span>`);
+            }
+            if (issue.rule_id) {
+                meta.push(`<span>Rule: ${issue.rule_id}</span>`);
+            }
+
+            return `
+                <div class="issue-item" style="border-left-color: ${getSeverityColor(issue.severity)};">
+                    <div class="issue-header">
+                        <span class="issue-type">${issue.type}</span>
+                        <span class="severity-badge ${severityClass}">${issue.severity.toUpperCase()}</span>
+                    </div>
+                    <div class="issue-message">${escapeHtml(issue.message)}</div>
+                    ${meta.length > 0 ? `<div class="issue-meta">${meta.join('')}</div>` : ''}
+                    ${issue.evidence ? `<div style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 4px; font-family: monospace; font-size: 0.875rem; color: #aaa;">${escapeHtml(issue.evidence)}</div>` : ''}
+                    ${issue.fix_suggestion ? `<div style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(34, 197, 94, 0.1); border-left: 3px solid #22c55e; border-radius: 4px; font-size: 0.875rem;"><strong>Suggestion:</strong> ${escapeHtml(issue.fix_suggestion)}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function getSeverityColor(severity) {
+            const colors = {
+                critical: '#ef4444',
+                high: '#f97316',
+                medium: '#eab308',
+                low: '#22c55e'
+            };
+            return colors[severity] || '#888';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Allow Enter+Ctrl/Cmd to submit
+        document.getElementById('code').addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                runReview();
+            }
+        });
+
+        // Update placeholder when language changes
+        document.getElementById('language').addEventListener('change', refreshPlaceholder);
+        // Initialize placeholder on load
+        refreshPlaceholder();
+
+        // Model Ranking
+        async function runRanking() {
+            const language = document.getElementById('ranking-language').value || null;
+            const btnRanking = document.getElementById('btnRanking');
+            const loading = document.getElementById('ranking-loading');
+            const resultsDiv = document.getElementById('ranking-results');
+
+            // Reset UI
+            btnRanking.disabled = true;
+            loading.classList.add('active');
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/ranking', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        language: language
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error during ranking');
+                }
+
+                const data = await response.json();
+                displayRankingResults(data);
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error-message">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            } finally {
+                btnRanking.disabled = false;
+                loading.classList.remove('active');
+            }
+        }
+
+        function displayRankingResults(data) {
+            const resultsDiv = document.getElementById('ranking-results');
+
+            let html = `
+                <div class="ranking-card">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">Ranking Results</h3>
+                    <p style="color: #888; margin-bottom: 1.5rem;">
+                        Tested ${data.samples_tested.length} samples • Total duration: ${data.total_duration_ms}ms
+                    </p>
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Provider</th>
+                                <th>F1 Score</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>True Positives</th>
+                                <th>False Positives</th>
+                                <th>False Negatives</th>
+                                <th>Avg Duration</th>
+                                <th>Samples</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            data.provider_scores.forEach((score, index) => {
+                const rank = index + 1;
+                const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+                const f1Class = score.f1_score >= 0.7 ? 'score-good' : score.f1_score >= 0.5 ? 'score-medium' : 'score-poor';
+                const precisionClass = score.precision >= 0.7 ? 'score-good' : score.precision >= 0.5 ? 'score-medium' : 'score-poor';
+                const recallClass = score.recall >= 0.7 ? 'score-good' : score.recall >= 0.5 ? 'score-medium' : 'score-poor';
+
+                html += `
+                    <tr>
+                        <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                        <td style="font-weight: 600; text-transform: capitalize;">${score.provider}</td>
+                        <td><span class="score-value ${f1Class}">${(score.f1_score * 100).toFixed(2)}%</span></td>
+                        <td><span class="score-value ${precisionClass}">${(score.precision * 100).toFixed(2)}%</span></td>
+                        <td><span class="score-value ${recallClass}">${(score.recall * 100).toFixed(2)}%</span></td>
+                        <td>${score.true_positives}</td>
+                        <td style="color: #f97316;">${score.false_positives}</td>
+                        <td style="color: #ef4444;">${score.false_negatives}</td>
+                        <td>${score.average_duration_ms.toFixed(0)}ms</td>
+                        <td>${score.total_samples}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // Add sample details
+            html += `
+                <div class="ranking-card">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">Sample Details</h3>
+            `;
+
+            data.samples_tested.forEach(sample => {
+                html += `
+                    <div style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <h4 style="margin-bottom: 0.5rem; color: #667eea;">${sample.sample_name} (${sample.language})</h4>
+                        <p style="color: #888; margin-bottom: 1rem;">Expected issues: ${sample.expected_issues_count}</p>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                `;
+
+                sample.provider_results.forEach(provider => {
+                    const detected = provider.ok ? provider.total_issues : 0;
+                    html += `
+                        <div style="padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-transform: capitalize;">${provider.provider}</div>
+                            <div style="color: #888; font-size: 0.875rem;">
+                                ${provider.ok ? `Detected: ${detected} issues<br>Duration: ${provider.duration_ms}ms` : `Error: ${provider.error || 'Unknown'}`}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+    <p style="text-align: center; margin-top: 2rem; color: #888; font-size: 0.85rem;">
+        &copy; 2025 Yanis Zeghiche
+    </p>
+</body>
+</html>
